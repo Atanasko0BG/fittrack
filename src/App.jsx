@@ -57,13 +57,11 @@ function AuthScreen() {
     setError(""); setLoading(true);
     if (mode === "login") {
       const { error: e } = await supabase.auth.signInWithPassword({ email, password: pass });
-      if (e) setError(e.message);
+      if (e) setError(e.message === "Invalid login credentials" ? "Грешен имейл или парола" : e.message);
     } else {
-      const { data, error: e } = await supabase.auth.signUp({ email, password: pass });
+      const { error: e } = await supabase.auth.signUp({ email, password: pass });
       if (e) setError(e.message);
-      else if (data.user) {
-        await supabase.from("profiles").upsert({ id: data.user.id, name: name || "Спортист" });
-      }
+      // Trigger в Supabase автоматично създава profile записа
     }
     setLoading(false);
   };
